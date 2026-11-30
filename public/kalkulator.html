@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Tanam — HIDROPONIK SMANSA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Siluet Bayangan Sayuran -->
+    <div class="veggie-bg-layer" aria-hidden="true">
+        <svg class="veggie-shadow v1" viewBox="0 0 200 200" fill="currentColor"><path d="M100 180 C65 150 35 110 45 65 C55 25 90 15 100 45 C110 15 145 25 155 65 C165 110 135 150 100 180 Z"/></svg>
+        <svg class="veggie-shadow v2" viewBox="0 0 200 200" fill="currentColor"><path d="M100 185 C40 165 20 100 55 55 C75 30 100 20 100 20 C100 20 125 30 145 55 C180 100 160 165 100 185 Z"/></svg>
+        <svg class="veggie-shadow v3" viewBox="0 0 200 200" fill="currentColor"><path d="M95 180 C50 130 30 80 70 40 C95 15 140 30 150 75 C160 120 125 155 95 180 Z"/></svg>
+    </div>
+
+    <!-- Navbar Seragam -->
+    <header class="glass-nav sticky top-0 z-40 border-b border-emerald-900/5">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+            <div class="flex items-center justify-between w-full md:w-auto">
+                <a href="/" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white flex items-center justify-center text-base shadow-md group-hover:scale-105 transition">🌿</div>
+                    <div>
+                        <span class="block font-extrabold text-sm sm:text-base text-emerald-950 leading-none">HIDROPONIK <span class="text-emerald-600">SMANSA</span></span>
+                        <span class="text-[10px] font-medium text-slate-500">XI F4 • SMA Negeri 1 Bangkalan</span>
+                    </div>
+                </a>
+                <a href="https://wa.me/6288299649424" target="_blank" class="md:hidden btn-smooth bg-emerald-950 text-white font-bold text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                    <i class="fab fa-whatsapp text-amber-400"></i> WA
+                </a>
+            </div>
+
+            <div class="flex items-center gap-2 w-full md:w-auto">
+                <nav class="flex items-center gap-1 bg-emerald-50/80 p-1 rounded-xl border border-emerald-100 overflow-x-auto no-scrollbar w-full md:w-auto">
+                    <a href="/" class="nav-link">🥬 Belanja Sayur</a>
+                    <a href="/simulasi.html" class="nav-link">🎮 Simulasi & Mini-Game</a>
+                    <a href="/kalkulator.html" class="nav-link active">📊 Kalkulator Tanam</a>
+                </nav>
+                <a href="https://wa.me/6288299649424" target="_blank" class="hidden md:flex btn-smooth bg-emerald-950 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm items-center gap-1.5 shrink-0">
+                    <i class="fab fa-whatsapp text-amber-400 text-sm"></i>
+                    <span>Chat WA</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-shell relative z-10 flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- INPUT & RINGKASAN KEUANGAN -->
+        <section class="glass-card rounded-[2rem] p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <span class="section-pill">📊 PERENCANAAN BUDIDAYA SISWA</span>
+                    <h1 class="text-xl sm:text-3xl font-extrabold text-emerald-950 mt-2">Kalkulator Pengeluaran, Pemasukan & Kebutuhan</h1>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">Masukkan rencana ukuran instalasi hidroponikmu untuk melihat rincian modal, biaya per panen, laba bersih, dan takaran nutrisi.</p>
+                </div>
+                <button onclick="hitungSemua()" class="btn-smooth bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-md">
+                    <i class="fas fa-calculator mr-1.5"></i> Hitung Rencana
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-emerald-50/70 p-4 sm:p-5 rounded-3xl border border-emerald-100">
+                <div>
+                    <label class="block text-xs font-bold text-emerald-950 mb-1.5">Jumlah Lubang Pipa NFT</label>
+                    <input type="number" id="inLubang" value="12" min="4" max="100" onchange="hitungSemua()" class="w-full p-2.5 rounded-xl border border-emerald-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-emerald-950 mb-1.5">Harga Jual Rata-rata / Pack (Rp)</label>
+                    <input type="number" id="inHarga" value="5000" step="500" min="2000" onchange="hitungSemua()" class="w-full p-2.5 rounded-xl border border-emerald-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-emerald-950 mb-1.5">Volume Tandon Air (Liter)</label>
+                    <input type="number" id="inLiter" value="15" min="5" max="200" onchange="hitungSemua()" class="w-full p-2.5 rounded-xl border border-emerald-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-emerald-950 mb-1.5">Fase Umur Nutrisi (Minggu)</label>
+                    <select id="inMinggu" onchange="hitungSemua()" class="w-full p-2.5 rounded-xl border border-emerald-200 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="1">Minggu 1 (Semai)</option>
+                        <option value="2" selected>Minggu 2 (Pindah Tanam)</option>
+                        <option value="3">Minggu 3 (Vegetatif)</option>
+                        <option value="4">Minggu 4 (Menjelang Panen)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div class="hover-card bg-rose-50/85 border border-rose-100 rounded-2xl p-4">
+                    <p class="text-xs font-bold text-rose-700">Modal Awal Alat</p>
+                    <p id="outModalAwal" class="text-lg sm:text-2xl font-extrabold text-rose-950 mt-1">Rp0</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Beli sekali, pakai bertahun-tahun</p>
+                </div>
+                <div class="hover-card bg-amber-50/85 border border-amber-100 rounded-2xl p-4">
+                    <p class="text-xs font-bold text-amber-800">Pengeluaran / Siklus</p>
+                    <p id="outOperasional" class="text-lg sm:text-2xl font-extrabold text-amber-950 mt-1">Rp0</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Benih, rockwool, AB Mix, listrik</p>
+                </div>
+                <div class="hover-card bg-sky-50/85 border border-sky-100 rounded-2xl p-4">
+                    <p class="text-xs font-bold text-sky-800">Pemasukan / Panen</p>
+                    <p id="outPemasukan" class="text-lg sm:text-2xl font-extrabold text-sky-950 mt-1">Rp0</p>
+                    <p id="outPackInfo" class="text-[11px] text-slate-500 mt-0.5">Estimasi 0 pack</p>
+                </div>
+                <div class="hover-card bg-emerald-50/95 border border-emerald-200 rounded-2xl p-4">
+                    <p class="text-xs font-bold text-emerald-800">Laba Bersih / Panen</p>
+                    <p id="outLaba" class="text-lg sm:text-2xl font-extrabold text-emerald-950 mt-1">Rp0</p>
+                    <p id="outBep" class="text-[11px] text-emerald-700 font-bold mt-0.5">Balik modal: - siklus</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- RINCIAN KEBUTUHAN ALAT & BAHAN -->
+        <section class="reveal-smooth grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="glass-card rounded-[2rem] p-6 space-y-3.5">
+                <h2 class="text-base sm:text-lg font-extrabold text-emerald-950">🛠️ Kebutuhan Alat (Modal Awal)</h2>
+                <div id="listModalAlat" class="space-y-2 text-xs sm:text-sm"></div>
+            </div>
+            <div class="glass-card rounded-[2rem] p-6 space-y-3.5">
+                <h2 class="text-base sm:text-lg font-extrabold text-emerald-950">🌱 Kebutuhan Bahan Habis Pakai (Per Panen)</h2>
+                <div id="listBahanPakai" class="space-y-2 text-xs sm:text-sm"></div>
+            </div>
+        </section>
+
+        <!-- TAKARAN AB MIX, PROYEKSI DAUN & OPTIMASI PIPA -->
+        <section class="reveal-smooth grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="glass-card hover-card rounded-[2rem] p-5 space-y-2">
+                <h3 class="font-extrabold text-emerald-950 text-sm sm:text-base">🧪 Takaran Nutrisi AB Mix</h3>
+                <div id="outNutrisi" class="text-xs sm:text-sm text-slate-700 space-y-1.5"></div>
+            </div>
+            <div class="glass-card hover-card rounded-[2rem] p-5 space-y-2">
+                <h3 class="font-extrabold text-emerald-950 text-sm sm:text-base">🌿 Proyeksi Daun Mingguan</h3>
+                <div id="outPertumbuhan" class="text-xs sm:text-sm text-slate-700"></div>
+            </div>
+            <div class="glass-card hover-card rounded-[2rem] p-5 space-y-2">
+                <h3 class="font-extrabold text-emerald-950 text-sm sm:text-base">📈 Optimasi Kombinasi Bibit</h3>
+                <div id="outDp" class="text-xs sm:text-sm text-slate-700 space-y-1.5"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="relative z-10 bg-emerald-950 text-emerald-100/80 text-center py-6 px-4 text-xs mt-10">
+        <p class="font-extrabold text-white text-sm mb-1">🌿 HIDROPONIK SMANSA — Kelompok 4 Kelas XI F4</p>
+        <p>SMA Negeri 1 Bangkalan • WhatsApp Pemesanan: +62 882-9964-9424</p>
+    </footer>
+
+    <script src="/static/js/ui.js"></script>
+    <script src="/static/js/kalkulator.js"></script>
+</body>
+</html>
