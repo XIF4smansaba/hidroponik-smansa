@@ -1,25 +1,40 @@
 // ============================================================================
-// UI MOTION ENGINE: Smooth Page Transition, Tactile Ripple, Scroll Reveal & Parallax
+// UI MOTION ENGINE: Tactile Ripple & Scroll Reveal (Tanpa Hijack Navigasi)
 // ============================================================================
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Animasi masuk halaman yang mulus
-    requestAnimationFrame(() => {
-        document.body.classList.add('page-ready');
+    // 1. Efek Ripple (gelombang air) otomatis di semua tombol & link interaktif
+    document.addEventListener('pointerdown', (e) => {
+        const target = e.target.closest('button, .nav-link, .btn-smooth, .action-btn, .seed-pill, .game-tab-btn, .hud-chip');
+        if (!target || target.disabled) return;
+
+        const rect = target.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 1.4;
+        const ripple = document.createElement('span');
+        ripple.className = 'ui-ripple';
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+
+        target.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 550);
     });
 
-    // 2. Transisi halus saat pindah antar halaman HTML (/, /simulasi, /kalkulator)
-    document.querySelectorAll('a[href^="/"]').forEach(link => {
-        link.addEventListener('click', (e) => {
-            const href = link.getAttribute('href');
-            if (!href || href === window.location.pathname || link.target === '_blank') return;
-            e.preventDefault();
-            document.body.classList.remove('page-ready');
-            document.body.classList.add('page-leaving');
-            setTimeout(() => {
-                window.location.href = href;
-            }, 220);
-        });
-    });
+    // 2. Scroll Reveal halus
+    const revealEls = document.querySelectorAll('.reveal-smooth');
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-shown');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08 });
+        revealEls.forEach(el => observer.observe(el));
+    } else {
+        revealEls.forEach(el => el.classList.add('is-shown'));
+    }
+});
 
     // 3. Efek Ripple (gelombang klik) di semua tombol & link interaktif
     document.addEventListener('pointerdown', (e) => {
