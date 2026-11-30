@@ -1,15 +1,16 @@
 import os
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, send_from_directory, request, jsonify
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+PUBLIC_DIR = os.path.join(BASE_DIR, 'public')
 
 app = Flask(
     __name__,
-    template_folder=os.path.join(BASE_DIR, 'templates'),
-    static_folder=os.path.join(BASE_DIR, 'public', 'static'),
+    static_folder=os.path.join(PUBLIC_DIR, 'static'),
     static_url_path='/static'
 )
 
+# Data Master 4 Varietas Sayuran Segar Kebun SMAN 1 Bangkalan
 DAFTAR_SAYUR = [
     {"id": "kangkung", "nama": "Kangkung Hidroponik", "harga": 3000, "lubang": 1, "untung": 2200},
     {"id": "pakcoy",   "nama": "Pakcoy Hijau",        "harga": 4000, "lubang": 1, "untung": 3000},
@@ -18,6 +19,9 @@ DAFTAR_SAYUR = [
 ]
 
 
+# ==============================================================================
+# 1. FUNGSI (def) & PERCABANGAN (if - elif - else)
+# ==============================================================================
 def hitung_takaran_ab_mix(minggu, volume_liter):
     if minggu == 1:
         dosis, fase, ppm, ph = 0.0, "Minggu 1 — Fase Semai (Air Baku)", "0 – 100 PPM", "5.8 – 6.2"
@@ -37,6 +41,9 @@ def hitung_takaran_ab_mix(minggu, volume_liter):
     }
 
 
+# ==============================================================================
+# 2. FUNGSI REKURSIF & PERULANGAN (for)
+# ==============================================================================
 def hitung_daun_rekursif(minggu):
     if minggu <= 1:
         return 2
@@ -45,11 +52,18 @@ def hitung_daun_rekursif(minggu):
 
 def buat_proyeksi_pertumbuhan(batas_minggu):
     return [
-        {"minggu": m, "jumlah_daun": hitung_daun_rekursif(m), "tinggi_cm": round(3.0 + (m * 4.2), 1)}
+        {
+            "minggu": m,
+            "jumlah_daun": hitung_daun_rekursif(m),
+            "tinggi_cm": round(3.0 + (m * 4.2), 1)
+        }
         for m in range(1, batas_minggu + 1)
     ]
 
 
+# ==============================================================================
+# 3. ALGORITMA GREEDY
+# ==============================================================================
 def rekomendasi_paket_greedy(anggaran, stok_kustom=None):
     if stok_kustom is not None:
         tersedia = []
@@ -57,7 +71,11 @@ def rekomendasi_paket_greedy(anggaran, stok_kustom=None):
         for vid, qty in stok_kustom.items():
             if vid in peta and int(qty) > 0:
                 for _ in range(int(qty)):
-                    tersedia.append({"id": vid, "nama": peta[vid]["nama"], "harga": peta[vid]["harga"]})
+                    tersedia.append({
+                        "id": vid,
+                        "nama": peta[vid]["nama"],
+                        "harga": peta[vid]["harga"]
+                    })
         tersedia.sort(key=lambda x: x["harga"])
     else:
         tersedia = sorted(DAFTAR_SAYUR, key=lambda x: x["harga"])
@@ -65,27 +83,49 @@ def rekomendasi_paket_greedy(anggaran, stok_kustom=None):
     terpilih, sisa, total_bayar = [], anggaran, 0
     for item in tersedia:
         if sisa >= item["harga"]:
-            terpilih.append({"id": item["id"], "nama": item["nama"], "harga": item["harga"]})
+            terpilih.append({
+                "id": item["id"],
+                "nama": item["nama"],
+                "harga": item["harga"]
+            })
             sisa -= item["harga"]
             total_bayar += item["harga"]
-    return {"paket_terpilih": terpilih, "total_bayar": total_bayar, "sisa_anggaran": sisa}
+
+    return {
+        "paket_terpilih": terpilih,
+        "total_bayar": total_bayar,
+        "sisa_anggaran": sisa
+    }
 
 
+# ==============================================================================
+# 4. DYNAMIC PROGRAMMING (0/1 Knapsack)
+# ==============================================================================
 def optimasi_pipa_dp(kapasitas_lubang):
     n = len(DAFTAR_SAYUR)
     dp = [[0] * (kapasitas_lubang + 1) for _ in range(n + 1)]
+
     for i in range(1, n + 1):
-        lubang, untung = DAFTAR_SAYUR[i - 1]["lubang"], DAFTAR_SAYUR[i - 1]["untung"]
+        lubang = DAFTAR_SAYUR[i - 1]["lubang"]
+        untung = DAFTAR_SAYUR[i - 1]["untung"]
         for w in range(1, kapasitas_lubang + 1):
-            dp[i][w] = max(untung + dp[i - 1][w - lubang], dp[i - 1][w]) if lubang <= w else dp[i - 1][w]
+            if lubang <= w:
+                dp[i][w] = max(untung + dp[i - 1][w - lubang], dp[i - 1][w])
+            else:
+                dp[i][w] = dp[i - 1][w]
 
     w, terpilih, terpakai = kapasitas_lubang, [], 0
     for i in range(n, 0, -1):
         if dp[i][w] != dp[i - 1][w]:
             item = DAFTAR_SAYUR[i - 1]
-            terpilih.append({"nama": item["nama"], "lubang": item["lubang"], "untung": item["untung"]})
+            terpilih.append({
+                "nama": item["nama"],
+                "lubang": item["lubang"],
+                "untung": item["untung"]
+            })
             terpakai += item["lubang"]
             w -= item["lubang"]
+
     return {
         "nilai_panen_maksimal": dp[n][kapasitas_lubang],
         "lubang_terpakai": terpakai,
@@ -94,8 +134,10 @@ def optimasi_pipa_dp(kapasitas_lubang):
     }
 
 
+# ==============================================================================
+# 5. KALKULATOR MODAL, PENGELUARAN & PEMASUKAN BUDIDAYA
+# ==============================================================================
 def hitung_bisnis_hidroponik(jumlah_lubang, harga_jual_rata):
-    # Estimasi modal alat (sekali beli) & biaya operasional per siklus panen (25-30 hari)
     pipa_dan_rangka = jumlah_lubang * 7500
     pompa_dan_tandon = 145000 if jumlah_lubang <= 20 else 230000
     netpot_dan_flanel = jumlah_lubang * 1500
@@ -107,7 +149,6 @@ def hitung_bisnis_hidroponik(jumlah_lubang, harga_jual_rata):
     listrik_air = 20000 if jumlah_lubang <= 20 else 35000
     biaya_operasional = benih_rockwool + nutrisi_ab_mix + listrik_air
 
-    # 1 pack sayur biasanya butuh 2 lubang tanam yang sudah rimbun
     estimasi_pack = max(1, int(round(jumlah_lubang * 0.85)))
     pemasukan_kotor = estimasi_pack * harga_jual_rata
     laba_bersih = pemasukan_kotor - biaya_operasional
@@ -134,23 +175,12 @@ def hitung_bisnis_hidroponik(jumlah_lubang, harga_jual_rata):
     }
 
 
-@app.route('/')
-@app.route('/api/index')
-def page_home():
-    return render_template('index.html')
-
-
-@app.route('/simulasi')
-def page_simulasi():
-    return render_template('simulasi.html')
-
-
-@app.route('/kalkulator')
-def page_kalkulator():
-    return render_template('kalkulator.html')
-
-
+# ==============================================================================
+# ROUTING API (VERCEL & LOKAL) + SERVE STATIC HTML UNTUK TESTING LOKAL
+# ==============================================================================
 @app.route('/api/hitung', methods=['POST'])
+@app.route('/api/index', methods=['POST'])
+@app.route('/', methods=['POST'])
 def api_hitung():
     try:
         p = request.get_json(silent=True) or {}
@@ -173,5 +203,27 @@ def api_hitung():
         return jsonify({"status": "error", "message": str(exc)}), 400
 
 
+@app.route('/')
+@app.route('/index.html')
+def serve_home():
+    return send_from_directory(PUBLIC_DIR, 'index.html')
+
+
+@app.route('/simulasi')
+@app.route('/simulasi.html')
+def serve_simulasi():
+    return send_from_directory(PUBLIC_DIR, 'simulasi.html')
+
+
+@app.route('/kalkulator')
+@app.route('/kalkulator.html')
+def serve_kalkulator():
+    return send_from_directory(PUBLIC_DIR, 'kalkulator.html')
+
+
 if __name__ == '__main__':
+    print("==========================================================")
+    print("  HIDROPONIK SMANSA — KELOMPOK 4 XI F4 SMAN 1 BANGKALAN")
+    print("  Buka di browser: http://127.0.0.1:5000")
+    print("==========================================================")
     app.run(debug=True, port=5000)
