@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi & Mini-Game — HIDROPONIK SMANSA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Siluet Bayangan Sayuran -->
+    <div class="veggie-bg-layer" aria-hidden="true">
+        <svg class="veggie-shadow v1" viewBox="0 0 200 200" fill="currentColor"><path d="M100 180 C65 150 35 110 45 65 C55 25 90 15 100 45 C110 15 145 25 155 65 C165 110 135 150 100 180 Z"/></svg>
+        <svg class="veggie-shadow v2" viewBox="0 0 200 200" fill="currentColor"><path d="M100 185 C40 165 20 100 55 55 C75 30 100 20 100 20 C100 20 125 30 145 55 C180 100 160 165 100 185 Z"/></svg>
+        <svg class="veggie-shadow v3" viewBox="0 0 200 200" fill="currentColor"><path d="M95 180 C50 130 30 80 70 40 C95 15 140 30 150 75 C160 120 125 155 95 180 Z"/></svg>
+    </div>
+
+    <!-- Navbar Seragam -->
+    <header class="glass-nav sticky top-0 z-40 border-b border-emerald-900/5">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+            <div class="flex items-center justify-between w-full md:w-auto">
+                <a href="/" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white flex items-center justify-center text-base shadow-md group-hover:scale-105 transition">🌿</div>
+                    <div>
+                        <span class="block font-extrabold text-sm sm:text-base text-emerald-950 leading-none">HIDROPONIK <span class="text-emerald-600">SMANSA</span></span>
+                        <span class="text-[10px] font-medium text-slate-500">XI F4 • SMA Negeri 1 Bangkalan</span>
+                    </div>
+                </a>
+                <a href="https://wa.me/6288299649424" target="_blank" class="md:hidden btn-smooth bg-emerald-950 text-white font-bold text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                    <i class="fab fa-whatsapp text-amber-400"></i> WA
+                </a>
+            </div>
+
+            <div class="flex items-center gap-2 w-full md:w-auto">
+                <nav class="flex items-center gap-1 bg-emerald-50/80 p-1 rounded-xl border border-emerald-100 overflow-x-auto no-scrollbar w-full md:w-auto">
+                    <a href="/" class="nav-link">🥬 Belanja Sayur</a>
+                    <a href="/simulasi.html" class="nav-link active">🎮 Simulasi & Mini-Game</a>
+                    <a href="/kalkulator.html" class="nav-link">📊 Kalkulator Tanam</a>
+                </nav>
+                <a href="https://wa.me/6288299649424" target="_blank" class="hidden md:flex btn-smooth bg-emerald-950 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm items-center gap-1.5 shrink-0">
+                    <i class="fab fa-whatsapp text-amber-400 text-sm"></i>
+                    <span>Chat WA</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast -->
+    <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%]">
+        <div class="bg-emerald-950/95 text-white px-4 py-3 rounded-2xl shadow-2xl border border-emerald-500/30 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-medium">
+                <span id="toastIcon">🌿</span><span id="toastMsg">Notifikasi</span>
+            </div>
+            <button onclick="closeToast()" class="text-emerald-300 font-bold text-lg">&times;</button>
+        </div>
+    </div>
+
+    <main class="page-shell relative z-10 flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-7 space-y-4">
+
+        <!-- HUB PEMILIH PERAN & 3 MINI-GAME -->
+        <section class="glass-card rounded-3xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="switchGame('3d')" id="gtab-3d" class="game-tab-btn active">🤖 1. Greenhouse 3D</button>
+                <button onclick="switchGame('arcade')" id="gtab-arcade" class="game-tab-btn">🧺 2. Panen Cepat 2D</button>
+                <button onclick="switchGame('cook')" id="gtab-cook" class="game-tab-btn">🥗 3. Dapur Olah Sayur 2D</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center bg-emerald-50 p-1 rounded-xl border border-emerald-100 text-xs font-bold">
+                    <span class="px-2 text-slate-500">Peran:</span>
+                    <button onclick="setPlayerRole('siswa')" id="role-siswa" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white">🧑‍🎓 Siswa</button>
+                    <button onclick="setPlayerRole('guru')" id="role-guru" class="px-2.5 py-1 rounded-lg text-emerald-900">👩‍🏫 Guru</button>
+                </div>
+                <button onclick="toggleSound()" id="soundToggleBtn" class="hud-chip bg-white text-slate-700 border-slate-200 cursor-pointer">🔊 Suara: ON</button>
+            </div>
+        </section>
+
+        <!-- GAME 1: SIMULASI GREENHOUSE 3D -->
+        <section id="panel-3d" class="space-y-3.5">
+            <div class="glass-card rounded-3xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="hud-chip bg-amber-100/90 text-amber-950 border-amber-200">🪙 <strong id="g3dCoins">Rp15.000</strong></span>
+                    <span class="hud-chip bg-emerald-100/90 text-emerald-950 border-emerald-200">🏆 Lv.<strong id="g3dLevel">1</strong></span>
+                    <span class="hud-chip bg-orange-100/90 text-orange-950 border-orange-200">🔥 Combo <strong id="g3dCombo">x1</strong></span>
+                    <span class="hud-chip bg-sky-100/90 text-sky-950 border-sky-200">💧 PPM: <strong id="g3dPpm">0</strong></span>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button onclick="cycleLightingMode()" id="lightModeBtn" class="hud-chip bg-amber-50 text-amber-900 border-amber-200 cursor-pointer">☀️ Siang Cerah</button>
+                    <button onclick="setCameraPreset('orbit')" class="hud-chip bg-white text-slate-700 border-slate-200 cursor-pointer">🎥 Bebas</button>
+                    <button onclick="setCameraPreset('top')" class="hud-chip bg-white text-slate-700 border-slate-200 cursor-pointer">⬇️ Atas</button>
+                    <button onclick="toggleDpadVisibility()" class="hud-chip bg-white text-slate-700 border-slate-200 cursor-pointer">🕹️ D-Pad</button>
+                    <button onclick="toggleFullscreen3D()" class="hud-chip bg-slate-800 text-white border-slate-700 cursor-pointer">⛶ Penuh</button>
+                    <button onclick="openUpgradeModal()" class="btn-smooth bg-gradient-to-r from-amber-300 to-amber-400 text-emerald-950 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm">🛒 Upgrade</button>
+                </div>
+            </div>
+
+            <div id="game3dArenaWrapper" class="glass-card rounded-[2rem] overflow-hidden">
+                <div class="relative w-full h-[350px] sm:h-[450px] bg-sky-100">
+                    <div id="threeContainer" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+                    <div class="absolute top-3 left-3 z-10 max-w-md pointer-events-none">
+                        <div class="bg-white/90 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-white shadow-sm">
+                            <p id="g3dStatusText" class="text-xs font-bold text-emerald-950">Langkah 1: Pilih bibit lalu klik lubang pipa 3D atau tombol Tanam!</p>
+                        </div>
+                    </div>
+
+                    <div id="virtualDpad" class="absolute bottom-3 left-3 z-20 hidden select-none">
+                        <div class="dpad-grid">
+                            <div></div>
+                            <button onpointerdown="setVirtualKey('w', true)" onpointerup="setVirtualKey('w', false)" onpointerleave="setVirtualKey('w', false)" class="dpad-btn">▲</button>
+                            <div></div>
+                            <button onpointerdown="setVirtualKey('a', true)" onpointerup="setVirtualKey('a', false)" onpointerleave="setVirtualKey('a', false)" class="dpad-btn">◀</button>
+                            <div class="w-9 h-9 rounded-full bg-white/70 flex items-center justify-center text-xs">🤖</div>
+                            <button onpointerdown="setVirtualKey('d', true)" onpointerup="setVirtualKey('d', false)" onpointerleave="setVirtualKey('d', false)" class="dpad-btn">▶</button>
+                            <div></div>
+                            <button onpointerdown="setVirtualKey('s', true)" onpointerup="setVirtualKey('s', false)" onpointerleave="setVirtualKey('s', false)" class="dpad-btn">▼</button>
+                            <div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Kontrol 3 Kolom -->
+                <div class="p-4 bg-slate-50/90 border-t border-emerald-100 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+                    <div class="lg:col-span-4 bg-white p-3.5 rounded-2xl border border-slate-200/80 flex flex-col justify-between space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span id="npcRoleTitle" class="text-xs font-extrabold text-emerald-950">🧑‍🎓 Siswa SMANSA</span>
+                            <span id="npcBudgetBadge" class="text-xs font-extrabold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">Rp12.000</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600">Tanaman tumbuh <strong>otomatis</strong> saat air, AB Mix (≥300 PPM), & pompa aktif!</p>
+                        <div>
+                            <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
+                                <span>Kesabaran Pembeli</span><span id="npcPatienceText">100%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="npcPatienceBar" class="h-full bg-emerald-500 transition-all" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-xs">
+                            <span class="font-bold text-emerald-800">Piring: <span id="counterPlateText">0/4</span></span>
+                            <button onclick="actionServeNpc()" class="action-btn bg-rose-600 text-white !py-1.5 !px-3.5">💰 Layani NPC</button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-white p-3.5 rounded-2xl border border-slate-200/80 flex flex-col justify-between space-y-2.5">
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400 mb-1.5">1. Pilih Bibit Sayur</p>
+                            <div class="grid grid-cols-4 gap-1.5">
+                                <button onclick="select3dSeed('pakcoy')" id="seedBtn-pakcoy" class="seed-pill active-seed">🥬 Pakcoy</button>
+                                <button onclick="select3dSeed('selada')" id="seedBtn-selada" class="seed-pill">🥗 Selada</button>
+                                <button onclick="select3dSeed('samhong')" id="seedBtn-samhong" class="seed-pill">🌿 Samhong</button>
+                                <button onclick="select3dSeed('kangkung')" id="seedBtn-kangkung" class="seed-pill">🌱 Kangkung</button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400 mb-1.5">2. Aksi Kebun (Klik 3D atau Tombol)</p>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button onclick="actionPlantNextEmpty()" class="action-btn bg-lime-600 text-white">🌱 Tanam</button>
+                                <button onclick="actionFillWater()" class="action-btn bg-sky-600 text-white">🚰 Isi Air</button>
+                                <button onclick="actionTogglePump()" id="g3dPumpBtn" class="action-btn bg-slate-700 text-white">⚡ Pompa: OFF</button>
+                                <button onclick="actionGrowPlants()" class="action-btn bg-teal-600 text-white">⏩ Percepat</button>
+                                <button onclick="actionSprayPests()" class="action-btn bg-purple-600 text-white">🧴 Basmi Hama</button>
+                                <button onclick="actionHarvestAllReady()" class="action-btn bg-amber-400 text-emerald-950">✂️ Panen</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 flex flex-col justify-between space-y-2">
+                        <p class="text-xs font-extrabold text-emerald-950">🧪 Racik AB Mix (10L)</p>
+                        <div class="text-xs space-y-2">
+                            <div>
+                                <div class="flex justify-between font-bold text-rose-700"><span>Pekat A</span><span id="g3dValA">30 ml</span></div>
+                                <input type="range" id="g3dSliderA" min="0" max="70" value="30" oninput="update3dMixLabels()" class="w-full">
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-bold text-blue-700"><span>Pekat B</span><span id="g3dValB">30 ml</span></div>
+                                <input type="range" id="g3dSliderB" min="0" max="70" value="30" oninput="update3dMixLabels()" class="w-full">
+                            </div>
+                        </div>
+                        <button onclick="actionApplyAbMix()" class="action-btn w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white">Tuang AB Mix</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GAME 2: ARCADE PANEN CEPAT 2D -->
+        <section id="panel-arcade" class="hidden max-w-4xl mx-auto glass-card rounded-[2rem] p-5 sm:p-7 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="section-pill">MINI-GAME 2D</span>
+                    <h2 class="text-xl font-extrabold text-emerald-950 mt-1.5">🧺 Panen Cepat Sayur SMANSA</h2>
+                    <p class="text-xs text-slate-600">Geser keranjang untuk menangkap sayur segar (+10/+15) dan hindari ulat (-15).</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="arcadeTimeBadge" class="hud-chip bg-rose-50 text-rose-800 border-rose-200">⏱️ 30d</span>
+                    <span id="arcadeScoreBadge" class="hud-chip bg-emerald-50 text-emerald-900 border-emerald-200">🎯 Skor: 0</span>
+                </div>
+            </div>
+
+            <div class="rounded-2xl overflow-hidden border border-emerald-200 bg-sky-50">
+                <canvas id="arcadeCanvas" width="750" height="390"></canvas>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 sm:hidden">
+                <button onpointerdown="moveBasketDir(-1)" onpointerup="moveBasketDir(0)" class="action-btn py-3 bg-emerald-100 text-emerald-950">⬅️ Kiri</button>
+                <button onpointerdown="moveBasketDir(1)" onpointerup="moveBasketDir(0)" class="action-btn py-3 bg-emerald-100 text-emerald-950">Kanan ➡️</button>
+            </div>
+
+            <button onclick="startArcadeGame()" id="arcadeStartBtn" class="btn-smooth w-full sm:w-auto bg-gradient-to-r from-amber-300 to-amber-400 text-emerald-950 font-extrabold text-sm px-7 py-3 rounded-2xl shadow-sm">
+                🚀 Mulai Panen Cepat (30 Detik)
+            </button>
+        </section>
+
+        <!-- GAME 3: DAPUR OLAH SAYUR SEHAT 2D -->
+        <section id="panel-cook" class="hidden max-w-4xl mx-auto glass-card rounded-[2rem] p-5 sm:p-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="section-pill">MINI-GAME 2D • OLAH MAKANAN</span>
+                    <h2 class="text-xl font-extrabold text-emerald-950 mt-1.5">🥗 Dapur Sehat Hidroponik SMANSA</h2>
+                    <p class="text-xs text-slate-600">Olah hasil panen hidroponik menjadi hidangan bergizi siap santap!</p>
+                </div>
+                <span class="hud-chip bg-amber-100 text-amber-950 border-amber-200">⭐ Skor Chef: <strong id="cookScore">0</strong></span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="recipeSelector"></div>
+
+            <div class="bg-gradient-to-br from-emerald-50 to-amber-50/70 rounded-3xl p-6 border border-emerald-200 text-center space-y-4">
+                <p id="cookRecipeTitle" class="text-base sm:text-lg font-extrabold text-emerald-950">Pilih resep hidangan di atas untuk mulai memasak!</p>
+                <div id="cookVisualStage" class="text-7xl py-3 transition-transform duration-300">👩‍🍳</div>
+                <p id="cookInstruction" class="text-xs sm:text-sm text-slate-700 max-w-lg mx-auto">Setiap hidangan melalui 3 langkah higienis: Cuci Bersih ➔ Potong Segar ➔ Racik & Sajikan.</p>
+
+                <div class="grid grid-cols-3 gap-2 max-w-md mx-auto pt-2">
+                    <button onclick="doCookStep(1)" id="cookStep-1" disabled class="action-btn bg-sky-600 text-white disabled:opacity-40">1. 💧 Cuci</button>
+                    <button onclick="doCookStep(2)" id="cookStep-2" disabled class="action-btn bg-amber-500 text-emerald-950 disabled:opacity-40">2. 🔪 Potong</button>
+                    <button onclick="doCookStep(3)" id="cookStep-3" disabled class="action-btn bg-emerald-600 text-white disabled:opacity-40">3. 🍳 Sajikan</button>
+                </div>
+                <div id="cookNutritionNote" class="hidden bg-white p-4 rounded-2xl border border-emerald-200 text-xs sm:text-sm text-emerald-950 max-w-xl mx-auto"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL UPGRADE 3D -->
+    <div id="upgradeModal" class="fixed inset-0 z-50 hidden bg-emerald-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target.id==='upgradeModal') closeUpgradeModal()">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
+                <div>
+                    <h3 class="text-lg font-extrabold text-emerald-950">🛒 Upgrade Greenhouse 3D</h3>
+                    <p class="text-xs text-slate-500">Koin: <strong id="upgModalCoins" class="text-amber-600">Rp15.000</strong></p>
+                </div>
+                <button onclick="closeUpgradeModal()" class="text-slate-400 text-2xl font-bold">&times;</button>
+            </div>
+            <div class="space-y-3">
+                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-between gap-3">
+                    <div><p class="font-extrabold text-sm">🔧 Pipa NFT 10 Lubang</p><p class="text-xs text-slate-600">Tambah 4 lubang tanam secara real-time di 3D.</p></div>
+                    <button onclick="buyUpgrade('pipes')" id="btnUpgPipes" class="action-btn bg-emerald-600 text-white !px-4">Rp12.000</button>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-between gap-3">
+                    <div><p class="font-extrabold text-sm">⚡ Pompa Turbo 2x</p><p class="text-xs text-slate-600">Mempercepat pertumbuhan otomatis 2x lipat.</p></div>
+                    <button onclick="buyUpgrade('pump')" id="btnUpgPump" class="action-btn bg-sky-600 text-white !px-4">Rp15.000</button>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-between gap-3">
+                    <div><p class="font-extrabold text-sm">💡 Lampu Grow-Light UV</p><p class="text-xs text-slate-600">Pasang lampu UV 3D & naikkan harga jual +30%.</p></div>
+                    <button onclick="buyUpgrade('uv')" id="btnUpgUv" class="action-btn bg-purple-600 text-white !px-4">Rp20.000</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="relative z-10 bg-emerald-950 text-emerald-100/80 text-center py-6 px-4 text-xs mt-10">
+        <p class="font-extrabold text-white text-sm mb-1">🌿 HIDROPONIK SMANSA — Kelompok 4 Kelas XI F4</p>
+        <p>SMA Negeri 1 Bangkalan • WhatsApp Pemesanan: +62 882-9964-9424</p>
+    </footer>
+
+    <script src="/static/js/ui.js"></script>
+    <script type="module" src="/static/js/simulasi.js"></script>
+</body>
+</html>
