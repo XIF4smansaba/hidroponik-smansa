@@ -1,10 +1,9 @@
 const WA_NUMBER = "6288299649424"; // +62 882-9964-9424
 
 const KATALOG_SAYUR = [
-    { id: "pakcoy",   nama: "Pakcoy Hijau",        emoji: "🥬", harga: 4000, berat: "250 gr", panen: "25 Hari", tag: "Terlaris",        bg: "from-emerald-100/90 via-lime-50 to-teal-100/70",  desc: "Daging daun tebal, manis alami, favorit warga SMANSA." },
-    { id: "selada",   nama: "Selada Air Krispi",   emoji: "🥗", harga: 5000, berat: "200 gr", panen: "28 Hari", tag: "Bebas Pestisida", bg: "from-sky-100/80 via-cyan-50 to-emerald-100/70",   desc: "Daun keriting renyah tanpa rasa pahit, cocok untuk salad." },
-    { id: "samhong",  nama: "Samhong King Jumbo",  emoji: "🌿", harga: 7000, berat: "300 gr", panen: "30 Hari", tag: "Premium SMANSA",  bg: "from-amber-100/80 via-lime-50 to-emerald-100/70", desc: "Sawi keriting ukuran jumbo dengan tekstur lembut." },
-    { id: "kangkung", nama: "Kangkung Hidroponik", emoji: "🌱", harga: 3000, berat: "250 gr", panen: "21 Hari", tag: "Hemat Pelajar",   bg: "from-teal-100/80 via-emerald-50 to-lime-100/70",  desc: "Batang renyah, tumbuh cepat, bebas lumpur." }
+    { id: "pakcoy",  nama: "Pakcoy Hijau",       emoji: "🥬", harga: 5000, berat: "250 gr", panen: "25 Hari", tag: "Terlaris",        bg: "from-emerald-100/90 via-lime-50 to-teal-100/70",  desc: "Daging daun tebal, manis alami, favorit warga SMANSA." },
+    { id: "selada",  nama: "Selada Air Krispi",  emoji: "🥗", harga: 5000, berat: "200 gr", panen: "28 Hari", tag: "Bebas Pestisida", bg: "from-sky-100/80 via-cyan-50 to-emerald-100/70",   desc: "Daun keriting renyah tanpa rasa pahit, cocok untuk salad." },
+    { id: "samhong", nama: "Samhong King Jumbo", emoji: "🌿", harga: 5000, berat: "300 gr", panen: "30 Hari", tag: "Premium SMANSA",  bg: "from-amber-100/80 via-lime-50 to-emerald-100/70", desc: "Sawi keriting ukuran jumbo dengan tekstur lembut." }
 ];
 
 let cart = [];
@@ -12,14 +11,14 @@ let cart = [];
 function renderKatalog() {
     const grid = document.getElementById('katalogGrid');
     if (!grid) return;
-    grid.innerHTML = KATALOG_SAYUR.map(item => `
-        <div class="glass-card product-card rounded-[1.75rem] p-5 flex flex-col justify-between">
+    grid.innerHTML = KATALOG_SAYUR.map((item, idx) => `
+        <div class="glass-card product-card reveal-item rounded-[1.75rem] p-5 flex flex-col justify-between" style="transition-delay: ${idx * 70}ms">
             <div>
                 <div class="flex items-center justify-between text-[11px] font-bold mb-3">
                     <span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">${item.tag}</span>
                     <span class="text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">⏱️ ${item.panen}</span>
                 </div>
-                <div class="h-28 rounded-2xl bg-gradient-to-br ${item.bg} border border-white flex items-center justify-center text-6xl mb-4 shadow-inner">
+                <div class="h-28 rounded-2xl bg-gradient-to-br ${item.bg} border border-white flex items-center justify-center text-6xl mb-4 shadow-inner transition-transform duration-300 hover:scale-105">
                     ${item.emoji}
                 </div>
                 <h3 class="font-extrabold text-emerald-950 text-base">${item.nama}</h3>
@@ -32,10 +31,10 @@ function renderKatalog() {
                     <span class="font-extrabold text-emerald-950 text-lg">Rp${item.harga.toLocaleString('id-ID')}</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <button onclick="addToCart('${item.id}')" class="py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold text-xs border border-emerald-200 transition">
+                    <button onclick="addToCart('${item.id}')" class="action-btn bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200">
                         + Keranjang
                     </button>
-                    <button onclick="quickOrderWA('${item.id}')" class="py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-105 text-white font-bold text-xs shadow-sm transition">
+                    <button onclick="quickOrderWA('${item.id}')" class="action-btn bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
                         <i class="fab fa-whatsapp"></i> Pesan WA
                     </button>
                 </div>
@@ -61,6 +60,14 @@ function addToCart(id) {
     showToast(`${p.nama} masuk ke keranjang pesanan!`, "🧺");
 }
 
+function changeCartQty(id, delta) {
+    const idx = cart.findIndex(c => c.id === id);
+    if (idx === -1) return;
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
+    updateCartUI();
+}
+
 function clearCart() { cart = []; updateCartUI(); }
 
 function updateCartUI() {
@@ -73,7 +80,19 @@ function updateCartUI() {
     if (!list) return;
     list.innerHTML = cart.length === 0
         ? `<p class="text-center text-slate-400 py-4 text-xs">Keranjang masih kosong.</p>`
-        : cart.map(c => `<div class="flex justify-between bg-slate-50 p-2.5 rounded-xl border"><span class="font-bold text-xs">${c.emoji} ${c.nama} × ${c.qty}</span><span class="font-extrabold text-xs text-emerald-800">Rp${(c.harga * c.qty).toLocaleString('id-ID')}</span></div>`).join('');
+        : cart.map(c => `
+            <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border">
+                <div>
+                    <p class="font-bold text-xs text-emerald-950">${c.emoji} ${c.nama}</p>
+                    <p class="text-[11px] text-emerald-700 font-semibold">Rp${(c.harga * c.qty).toLocaleString('id-ID')}</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="changeCartQty('${c.id}', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-bold text-xs hover:bg-rose-50">−</button>
+                    <span class="text-xs font-extrabold w-5 text-center">${c.qty}</span>
+                    <button onclick="changeCartQty('${c.id}', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-bold text-xs hover:bg-emerald-50">+</button>
+                </div>
+            </div>
+        `).join('');
     document.getElementById('cartTotal').innerText = `Rp${cart.reduce((a, b) => a + b.harga * b.qty, 0).toLocaleString('id-ID')}`;
 }
 
@@ -100,7 +119,7 @@ function renderGallery() {
     if (!grid) return;
     grid.innerHTML = GALLERY_DATA.map((g, i) => {
         const fb = `https://placehold.co/400x300/065f46/ecfdf5?text=Kebun+SMANSA+%23${i + 1}`;
-        return `<div onclick="openGalleryModal(${i})" class="rounded-2xl overflow-hidden h-32 sm:h-36 cursor-pointer border-2 border-white hover:border-emerald-500 shadow group"><img src="${g.src}" onerror="this.onerror=null;this.src='${fb}';" class="w-full h-full object-cover group-hover:scale-110 transition duration-300"></div>`;
+        return `<div onclick="openGalleryModal(${i})" class="reveal-item rounded-2xl overflow-hidden h-32 sm:h-36 cursor-pointer border-2 border-white hover:border-emerald-500 shadow group"><img src="${g.src}" onerror="this.onerror=null;this.src='${fb}';" class="w-full h-full object-cover group-hover:scale-110 transition duration-500"></div>`;
     }).join('');
 }
 
@@ -126,8 +145,26 @@ function showToast(msg, icon = "🌿") {
 }
 function closeToast() { document.getElementById('toastBox').classList.add('hidden'); }
 
+function initScrollReveal() {
+    const items = document.querySelectorAll('.reveal-item');
+    if (!('IntersectionObserver' in window)) {
+        items.forEach(el => el.classList.add('is-visible'));
+        return;
+    }
+    const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1 });
+    items.forEach(el => obs.observe(el));
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     renderKatalog();
     renderGallery();
     updateCartUI();
+    initScrollReveal();
 });
