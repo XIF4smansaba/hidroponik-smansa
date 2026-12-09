@@ -80,7 +80,7 @@ function setPlayerRole(role) {
 }
 
 // ============================================================================
-// 3. GAME 1: GREENHOUSE 3D SMANSA (DEKORASI LENGKAP + GERAK CEPAT)
+// 3. GAME 1: GREENHOUSE 3D SMANSA (DEKORASI LENGKAP + GERAK CEPAT + SERBA 5K)
 // ============================================================================
 let scene, camera, renderer, controls, raycaster, pointer;
 let clock = new THREE.Clock();
@@ -99,21 +99,21 @@ const plateGroups = [], slotMeshes = [], clickableObjects = [];
 const particles3D = [], rippleRings = [], floatingSprites = [], springAnims = [];
 const keysPressed = {};
 
-const HARGA_SAYUR = { pakcoy: 4000, selada: 5000, samhong: 7000, kangkung: 3000 };
+const HARGA_SAYUR = { pakcoy: 5000, selada: 5000, samhong: 5000 };
 const g3d = {
     coins: 15000, level: 1, combo: 1, lightMode: 'day', selectedSeed: 'pakcoy',
     waterFilled: false, pumpOn: false, ppm: 0,
     upgrades: { pipes: false, pump: false, uv: false },
-    npcIdx: 0, npcBudget: 12000, npcPatience: 100,
+    npcIdx: 0, npcBudget: 10000, npcPatience: 100,
     slots: Array.from({ length: 6 }, () => ({ seed: null, stage: 0, plantGroup: null, hasPest: false, pestGroup: null })),
     plateItems: [],
-    counterStock: { pakcoy: 0, selada: 0, samhong: 0, kangkung: 0 }
+    counterStock: { pakcoy: 0, selada: 0, samhong: 0 }
 };
 
 const NPC_ROLES = [
-    { name: "🧑‍🎓 Siswa SMANSA", shirt: 0xf8fafc, pants: 0x64748b, skin: 0xfde68a, budgets: [8000, 10000, 12000] },
-    { name: "👩‍🏫 Guru Batik",     shirt: 0x9a3412, pants: 0x1e293b, skin: 0xfcd34d, budgets: [14000, 16000, 20000] },
-    { name: "🧑 Pengunjung",      shirt: 0x0284c7, pants: 0x334155, skin: 0xfef08a, budgets: [10000, 15000, 18000] }
+    { name: "🧑‍🎓 Siswa SMANSA", shirt: 0xf8fafc, pants: 0x64748b, skin: 0xfde68a, budgets: [5000, 10000, 15000] },
+    { name: "👩‍🏫 Guru Batik",     shirt: 0x9a3412, pants: 0x1e293b, skin: 0xfcd34d, budgets: [10000, 15000, 20000] },
+    { name: "🧑 Pengunjung",      shirt: 0x0284c7, pants: 0x334155, skin: 0xfef08a, budgets: [10000, 15000, 20000] }
 ];
 
 function lerpAngle(current, target, factor) {
@@ -161,7 +161,6 @@ function triggerSpringPop(obj) {
     springAnims.push({ obj, t: 0 });
 }
 
-// --- Hiasan Ruangan Greenhouse agar Hidup & Meriah ---
 function addGreenhouseDecorations(woodMat, frameMat) {
     // 1. Kusen Jendela Belakang
     [-4.5, -1.5, 1.5, 4.5].forEach(wx => {
@@ -173,7 +172,7 @@ function addGreenhouseDecorations(woodMat, frameMat) {
     barH.position.set(0, 3.15, -4.92);
     scene.add(barH);
 
-    // 2. Bendera Hias Segitiga (Bunting Flags) warna-warni di atas ruangan
+    // 2. Bendera Hias Segitiga (Bunting Flags)
     const flagColors = [0x10b981, 0xfbbf24, 0x38bdf8, 0xf97316, 0x84cc16];
     const stringLine = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 16.5, 6), new THREE.MeshBasicMaterial({ color: 0x064e3b }));
     stringLine.rotation.z = Math.PI / 2;
@@ -189,7 +188,7 @@ function addGreenhouseDecorations(woodMat, frameMat) {
         scene.add(flag);
     }
 
-    // 3. Karpet Lantai (di depan meja pipa & meja kasir)
+    // 3. Karpet Lantai
     const matPipa = new THREE.Mesh(
         new THREE.PlaneGeometry(7.2, 1.8),
         new THREE.MeshStandardMaterial({ color: 0xd1fae5, roughness: 0.9 })
@@ -231,12 +230,10 @@ function addGreenhouseDecorations(woodMat, frameMat) {
     const backP = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.3, 2.8), woodMat);
     backP.position.set(-8.3, 1.15, -0.8); backP.castShadow = true;
     rack.add(backP);
-    // Botol Pekat A (Merah) & Pekat B (Biru)
     const botA = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.45, 12), new THREE.MeshStandardMaterial({ color: 0xe11d48 }));
     botA.position.set(-8.1, 2.52, -1.5);
     const botB = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.45, 12), new THREE.MeshStandardMaterial({ color: 0x2563eb }));
     botB.position.set(-8.1, 2.52, -1.05);
-    // Nampan Semai Rockwool
     const tray = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.9), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
     tray.position.set(-8.1, 2.36, -0.1);
     const sprout = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 0.78), new THREE.MeshStandardMaterial({ color: 0x84cc16 }));
@@ -264,7 +261,7 @@ function addGreenhouseDecorations(woodMat, frameMat) {
     can.position.set(-5.9, 0, -0.5);
     scene.add(can);
 
-    // 8. Poster Edukasi AB Mix (Dinding Kiri) & Papan Menu Sayur (Dinding Kanan)
+    // 8. Poster Edukasi AB Mix (Dinding Kiri) & Papan Menu Sayur Serba 5K (Dinding Kanan)
     const posterTex = makeCanvasTex(256, 320, (g) => {
         g.fillStyle = '#ecfdf5'; g.fillRect(0, 0, 256, 320);
         g.fillStyle = '#059669'; g.fillRect(0, 0, 256, 65);
@@ -284,12 +281,13 @@ function addGreenhouseDecorations(woodMat, frameMat) {
         g.fillStyle = '#064e3b'; g.fillRect(0, 0, 256, 320);
         g.strokeStyle = '#fbbf24'; g.lineWidth = 10; g.strokeRect(8, 8, 240, 304);
         g.fillStyle = '#fde047'; g.font = '800 22px Plus Jakarta Sans'; g.textAlign = 'center';
-        g.fillText('HARGA SAYUR', 128, 52);
-        g.fillStyle = '#ffffff'; g.font = 'bold 17px Plus Jakarta Sans';
-        g.fillText('Kangkung .. Rp3.000', 128, 115);
-        g.fillText('Pakcoy .... Rp4.000', 128, 165);
-        g.fillText('Selada .... Rp5.000', 128, 215);
-        g.fillText('Samhong ... Rp7.000', 128, 265);
+        g.fillText('HARGA SAYUR', 128, 56);
+        g.fillStyle = '#ffffff'; g.font = 'bold 18px Plus Jakarta Sans';
+        g.fillText('Pakcoy .... Rp5.000', 128, 130);
+        g.fillText('Selada .... Rp5.000', 128, 185);
+        g.fillText('Samhong ... Rp5.000', 128, 240);
+        g.fillStyle = '#a7f3d0'; g.font = 'bold 15px Plus Jakarta Sans';
+        g.fillText('SERBA 5K • SEGAR!', 128, 288);
     });
     const menuR = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.1), new THREE.MeshStandardMaterial({ map: menuTex }));
     menuR.position.set(8.82, 3.0, 1.2); menuR.rotation.y = -Math.PI / 2;
@@ -336,7 +334,7 @@ function build3DPlant(seedId, stage) {
             const inn = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16), m2);
             inn.position.set(Math.cos(a) * 0.1, 0.56, Math.sin(a) * 0.1); group.add(inn);
         }
-    } else if (seedId === 'samhong') {
+    } else {
         const lm = new THREE.MeshStandardMaterial({ color: 0x166534 }), vm = new THREE.MeshStandardMaterial({ color: 0xd9f99d });
         for (let i = 0; i < 6; i++) {
             const a = (i * Math.PI * 2) / 6;
@@ -344,15 +342,6 @@ function build3DPlant(seedId, stage) {
             b.position.set(Math.cos(a) * 0.18, 0.58, Math.sin(a) * 0.18); b.rotation.set(0.28, a, 0);
             const v = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.52, 0.07), vm);
             v.position.copy(b.position); v.rotation.copy(b.rotation); group.add(b, v);
-        }
-    } else {
-        const sm = new THREE.MeshStandardMaterial({ color: 0x65a30d }), tm = new THREE.MeshStandardMaterial({ color: 0x4d7c0f });
-        for (let i = 0; i < 9; i++) {
-            const a = (i * Math.PI * 2) / 9, r = 0.08 + (i % 2) * 0.1;
-            const st = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.62, 6), sm);
-            st.position.set(Math.cos(a) * r, 0.52, Math.sin(a) * r);
-            const lf = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.24, 4), tm);
-            lf.position.set(Math.cos(a) * (r + 0.06), 0.84, Math.sin(a) * (r + 0.06)); group.add(st, lf);
         }
     }
     const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.9 }));
@@ -470,7 +459,6 @@ function initThreeScene() {
     dirLight = new THREE.DirectionalLight(0xfffbeb, 1.3); dirLight.position.set(7, 14, 8); dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(1024, 1024); scene.add(dirLight);
 
-    // Lantai Grid
     const floorTex = makeCanvasTex(256, 256, (g) => {
         g.fillStyle = '#e8f5e9'; g.fillRect(0, 0, 256, 256);
         g.strokeStyle = '#cbd5e1'; g.lineWidth = 6; g.strokeRect(3, 3, 250, 250);
@@ -480,7 +468,6 @@ function initThreeScene() {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 14), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.65 }));
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
-    // Dinding & Papan Nama 3D
     const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 });
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.85 });
     const frameMat = new THREE.MeshStandardMaterial({ color: 0x065f46 });
@@ -509,10 +496,8 @@ function initThreeScene() {
         scene.add(sw, su);
     });
 
-    // Tambahkan seluruh hiasan ruangan
     addGreenhouseDecorations(woodMat, frameMat);
 
-    // Lampu Gantung + Light Beam
     [-3.5, 1.5, 5.0].forEach(lx => {
         const pL = new THREE.PointLight(0xfef08a, 1.0, 10); pL.position.set(lx, 4.4, -0.8); hangingLights.push(pL);
         const sh = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.32, 16), frameMat); sh.position.set(lx, 4.85, -0.8);
@@ -525,7 +510,6 @@ function initThreeScene() {
         scene.add(pL, sh, beam);
     });
 
-    // Debu Cahaya Greenhouse
     const dustGeo = new THREE.BufferGeometry();
     const dustPos = new Float32Array(90 * 3);
     for (let i = 0; i < 90; i++) {
@@ -537,7 +521,6 @@ function initThreeScene() {
     dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xfef08a, size: 0.09, transparent: true, opacity: 0.65 }));
     scene.add(dustPoints);
 
-    // Cincin Sorot Hover 3D
     hoverRingMesh = new THREE.Mesh(
         new THREE.RingGeometry(0.3, 0.42, 28),
         new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
@@ -546,7 +529,6 @@ function initThreeScene() {
     hoverRingMesh.visible = false;
     scene.add(hoverRingMesh);
 
-    // Meja Pipa NFT + Tandon + Gelembung Air + Pompa
     const tbl = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.24, 2.2), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
     tbl.position.set(-1.6, 1.25, -1); tbl.castShadow = true; tbl.receiveShadow = true; scene.add(tbl);
     const pipeMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, roughness: 0.15 });
@@ -582,7 +564,6 @@ function initThreeScene() {
     pumpMesh = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.55, 0.65), new THREE.MeshStandardMaterial({ color: 0x334155 }));
     pumpMesh.position.set(0.35, 0.28, -1); pumpMesh.userData = { interactType: 'pump' }; scene.add(pumpMesh); clickableObjects.push(pumpMesh);
 
-    // Meja Kasir Merah-Koral + 4 Piring
     const cBase = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.15, 1.8), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
     cBase.position.set(4.5, 0.575, -0.5); cBase.castShadow = true; cBase.userData = { interactType: 'counter' }; scene.add(cBase); clickableObjects.push(cBase);
     const cTrim = new THREE.Mesh(new THREE.BoxGeometry(3.66, 0.14, 1.86), new THREE.MeshStandardMaterial({ color: 0xfbbf24 })); cTrim.position.set(4.5, 0.65, -0.5);
@@ -637,7 +618,6 @@ function initThreeScene() {
     window.addEventListener('keydown', (e) => { keysPressed[e.key.toLowerCase()] = true; });
     window.addEventListener('keyup', (e) => { keysPressed[e.key.toLowerCase()] = false; });
 
-    // Auto-Growth setiap 3.5 detik
     setInterval(() => {
         if (activeGame !== '3d' || !g3d.pumpOn || g3d.ppm < 300) return;
         let grew = false;
@@ -651,7 +631,6 @@ function initThreeScene() {
         if (grew) update3dHud("Tanaman tumbuh otomatis! Klik sayur berbintang emas untuk panen.");
     }, 3500);
 
-    // Kesabaran NPC
     setInterval(() => {
         if (activeGame !== '3d') return;
         g3d.npcPatience = Math.max(0, g3d.npcPatience - 1.15);
@@ -664,7 +643,6 @@ function initThreeScene() {
         if (g3d.npcPatience <= 0) { g3d.combo = 1; playSfx('error'); spawnNewNpc(); update3dHud("Pembeli berganti karena menunggu terlalu lama!"); }
     }, 500);
 
-    // Event Hama Ulat
     setInterval(() => {
         if (activeGame !== '3d') return;
         const cands = g3d.slots.map((s, i) => ({ s, i })).filter(x => x.s.seed && !x.s.hasPest);
@@ -723,7 +701,7 @@ function animate3D() {
     requestAnimationFrame(animate3D);
     const dt = Math.min(clock.getDelta(), 0.05);
     const elapsed = clock.elapsedTime;
-    const fastFactor = 1 - Math.exp(-18 * dt); // Gerak cepat & sigap!
+    const fastFactor = 1 - Math.exp(-18 * dt);
 
     if (dustPoints) dustPoints.rotation.y = elapsed * 0.08;
     if (hoverRingMesh && hoverRingMesh.visible) {
@@ -737,7 +715,6 @@ function animate3D() {
         if (camera.position.distanceTo(camGoalPos) < 0.04) camLerpActive = false;
     }
 
-    // Kontrol Keyboard / D-Pad CEPAT (11.5 unit/detik)
     const moveSpeed = 11.5 * dt;
     let mx = 0, mz = 0;
     if (keysPressed['w'] || keysPressed['arrowup']) mz -= 1;
@@ -788,7 +765,6 @@ function animate3D() {
     if (robotY < 0) { robotY = 0; robotHopVel = 0; }
     robotGroup.position.y = robotY;
 
-    // NPC Masuk lebih cepat
     if (npcGroup) {
         npcGroup.position.z += (1.65 - npcGroup.position.z) * (1 - Math.exp(-9 * dt));
         if (npcHeadMesh) npcHeadMesh.rotation.x = Math.sin(elapsed * 3.5) * 0.1;
@@ -1103,13 +1079,12 @@ function arcadeLoop() {
 }
 
 // ============================================================================
-// 5. GAME 3: DAPUR OLAH SAYUR SEHAT 2D
+// 5. GAME 3: DAPUR OLAH SAYUR SEHAT 2D (3 RESEP TANPA KANGKUNG)
 // ============================================================================
 const RECIPES = [
-    { id: "salad",   name: "Salad Selada Krispi",   raw: "🥗", dish: "🥗✨", info: "Kaya Serat & Folat! Selada hidroponik tidak pahit sehingga nikmat disajikan mentah dengan saus wijen sangrai." },
-    { id: "pakcoy",  name: "Pakcoy Bawang Putih",   raw: "🥬", dish: "🍲✨", info: "Kaya Vitamin K & Kalsium! Tumis singkat 2 menit dengan bawang putih agar batang tetap renyah." },
-    { id: "kangkung",name: "Cah Kangkung Segar",    raw: "🌱", dish: "🍛✨", info: "Sumber Zat Besi tinggi! Karena ditanam tanpa tanah, kangkung hidroponik bebas lumpur dan cepat matang." },
-    { id: "smoothie",name: "Green Smoothie Samhong",raw: "🌿", dish: "🥤✨", info: "Tinggi Beta-Karoten & Antioksidan! Campurkan Samhong King dengan nanas/pisang untuk minuman energi pelajar." }
+    { id: "salad",    name: "Salad Selada Krispi",    raw: "🥗", dish: "🥗✨", info: "Kaya Serat & Folat! Selada hidroponik tidak pahit sehingga nikmat disajikan mentah dengan saus wijen sangrai." },
+    { id: "pakcoy",   name: "Pakcoy Bawang Putih",    raw: "🥬", dish: "🍲✨", info: "Kaya Vitamin K & Kalsium! Tumis singkat 2 menit dengan bawang putih agar batang tetap renyah." },
+    { id: "smoothie", name: "Green Smoothie Samhong", raw: "🌿", dish: "🥤✨", info: "Tinggi Beta-Karoten & Antioksidan! Campurkan Samhong King dengan nanas/pisang untuk minuman energi pelajar." }
 ];
 let activeRecipe = null, cookStep = 0, cookScore = 0;
 
