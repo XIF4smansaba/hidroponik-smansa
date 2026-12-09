@@ -10,12 +10,11 @@ app = Flask(
     static_url_path='/static'
 )
 
-# Data Master 4 Varietas Sayuran Segar Kebun SMAN 1 Bangkalan
+# Data Master 3 Varietas Sayuran Segar Kebun SMAN 1 Bangkalan (Serba Rp5.000)
 DAFTAR_SAYUR = [
-    {"id": "kangkung", "nama": "Kangkung Hidroponik", "harga": 3000, "lubang": 1, "untung": 2200},
-    {"id": "pakcoy",   "nama": "Pakcoy Hijau",        "harga": 4000, "lubang": 1, "untung": 3000},
-    {"id": "selada",   "nama": "Selada Air Krispi",   "harga": 5000, "lubang": 2, "untung": 3800},
-    {"id": "samhong",  "nama": "Samhong King Jumbo",  "harga": 7000, "lubang": 3, "untung": 5500}
+    {"id": "pakcoy",  "nama": "Pakcoy Hijau",       "harga": 5000, "lubang": 1, "untung": 3500},
+    {"id": "selada",  "nama": "Selada Air Krispi",  "harga": 5000, "lubang": 2, "untung": 3800},
+    {"id": "samhong", "nama": "Samhong King Jumbo", "harga": 5000, "lubang": 3, "untung": 4000}
 ]
 
 
