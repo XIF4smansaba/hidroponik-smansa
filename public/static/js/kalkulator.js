@@ -83,7 +83,16 @@ function hitungFallbackLokal(lubang, harga, liter, minggu) {
         },
         nutrisi: { fase, pekatan_a_ml: +(d * liter).toFixed(1), pekatan_b_ml: +(d * liter).toFixed(1), target_ppm: ppm, ph_ideal: "5.8 – 6.5" },
         pertumbuhan: Array.from({ length: minggu }, (_, i) => ({ minggu: i + 1, jumlah_daun: daun(i + 1), tinggi_cm: +(3 + (i + 1) * 4.2).toFixed(1) })),
-        dp: { nilai_panen_maksimal: 14500, lubang_terpakai: 7, kapasitas_lubang: Math.min(20, lubang), varietas_terpilih: [{ nama: "Samhong King Jumbo" }, { nama: "Selada Air Krispi" }, { nama: "Pakcoy Hijau" }, { nama: "Kangkung Hidroponik" }] }
+        dp: {
+            nilai_panen_maksimal: 11300,
+            lubang_terpakai: 6,
+            kapasitas_lubang: Math.min(20, lubang),
+            varietas_terpilih: [
+                { nama: "Samhong King Jumbo" },
+                { nama: "Selada Air Krispi" },
+                { nama: "Pakcoy Hijau" }
+            ]
+        }
     };
 }
 
